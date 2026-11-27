@@ -25,6 +25,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -128,11 +132,15 @@ fun sampleExperiences(): List<ExperienceUI> {
 // L'écran du profil développeur
 @Composable
 fun DeveloperScreen(profil: ProfilUi, modifier: Modifier = Modifier) {
+    var showPortfolio by rememberSaveable {
+        mutableStateOf(false)
+    }
     DeveloperFile(
-        profile = sampleDeveloper(),
-        isShown = true,
+        profile = profil,
+        isShown = showPortfolio,
+
         onPortfolioClick = {
-            // Plus tard : afficher le portfolio du développeur
+            showPortfolio = !showPortfolio
         },
         onFileClick = {
             // Plus tard : ouvrir le détail de la fiche développeur
