@@ -603,7 +603,7 @@ fun DeveloperPhoneNumber(
     )
 }
 
-
+// Preview par défaut pour afficher l'écran avec le portfolio fermé
 @Preview(showBackground = true)
 @Composable
 fun DeveloperScreenPreview() {
@@ -612,6 +612,7 @@ fun DeveloperScreenPreview() {
     }
 }
 
+// Préview en mode sombre avec le portfolio ouvert
 @Preview(showBackground = true)
 @Composable
 fun ProductDarkModePreview() {
@@ -626,6 +627,7 @@ fun ProductDarkModePreview() {
     }
 }
 
+// Préview en mode clair avec le portfolio ouvert
 @Preview(showBackground = true)
 @Composable
 fun ProductLightModePreview() {
