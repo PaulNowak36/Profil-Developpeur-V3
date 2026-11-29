@@ -6,7 +6,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Set of Material typography styles to start with
+// Définit une typographie simple
+// Pour personnaliser les styles de texte
 val ProductTypography = Typography(
     headlineMedium = TextStyle(
         fontSize = 28.sp,

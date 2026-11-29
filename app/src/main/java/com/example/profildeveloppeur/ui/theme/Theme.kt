@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
+// Palette de couleurs sombres
 private val DarkColorScheme = darkColorScheme(
     primary = Color(0xFF7DDBB0),
     onPrimary = Color(0xFF003826),
@@ -24,6 +25,8 @@ private val DarkColorScheme = darkColorScheme(
     surface = Color(0xFF1C211D),
     onSurface = Color(0xFFE0E4DF)
 )
+
+// Palette de couleurs claires
 private val LightColorScheme = lightColorScheme(
     primary = Color(0xFF006C4C),
     onPrimary = Color.White,
@@ -34,7 +37,8 @@ private val LightColorScheme = lightColorScheme(
     onSurface = Color(0xFF191C1A)
 )
 
-
+// Définit des formes personnalisées
+// Contrôle les arrondis des composants
 private val ProductShapes = Shapes(
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(16.dp),
@@ -42,6 +46,7 @@ private val ProductShapes = Shapes(
     extraLarge = RoundedCornerShape(32.dp)
 )
 
+// Point d'entrée graphique de l'application
 @Composable
 fun ProfilDeveloppeurTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -49,6 +54,7 @@ fun ProfilDeveloppeurTheme(
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
+    // Choisit la bonne palette selon le mode clair ou sombre
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
