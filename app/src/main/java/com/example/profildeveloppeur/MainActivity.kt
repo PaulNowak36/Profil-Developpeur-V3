@@ -44,9 +44,8 @@ class MainActivity : ComponentActivity() {
             ProfilDeveloppeurTheme {
                 // Définit l'apparence originale d el'application
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    DeveloperScreen(
+                    DeveloperFileContainer(
                         // Représente le premier écran de l'application
-                        profil = sampleProfile(),
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -200,13 +199,12 @@ fun sampleExperiences(): List<ExperienceUI> {
 
 // L'écran du profil développeur
 @Composable
-fun DeveloperScreen(
-    profil: ProfilUi,
+fun DeveloperFileContainer(
     viewModel: DeveloperViewModel = viewModel(),
     modifier: Modifier = Modifier) {
 
 
-    DeveloperFile(
+    DeveloperFileScreen(
         profile = viewModel.profile,
         experiences = viewModel.filteredExperiences,
         isShown = viewModel.showPortfolio,
@@ -223,7 +221,7 @@ fun DeveloperScreen(
 
 // Composant représentant la fiche profile du développeur
 @Composable
-fun DeveloperFile(
+fun DeveloperFileScreen(
     profile: ProfilUi,
     experiences: List<ExperienceUI>,
     isShown: Boolean,
@@ -628,7 +626,7 @@ fun DeveloperPhoneNumber(
 @Composable
 fun DeveloperScreenPreview() {
     ProfilDeveloppeurTheme {
-        DeveloperScreen(profil = sampleProfile())
+        DeveloperFileContainer()
     }
 }
 
@@ -637,7 +635,7 @@ fun DeveloperScreenPreview() {
 @Composable
 fun ProductDarkModePreview() {
     ProfilDeveloppeurTheme  (darkTheme = true) {
-        DeveloperFile(
+        DeveloperFileScreen(
             profile = sampleProfile(),
             experiences = sampleExperiences(),
             isShown = true,
@@ -658,7 +656,7 @@ fun ProductDarkModePreview() {
 @Composable
 fun ProductLightModePreview() {
     ProfilDeveloppeurTheme  (darkTheme = false) {
-        DeveloperFile(
+        DeveloperFileScreen(
             profile = sampleProfile(),
             experiences = sampleExperiences(),
             isShown = true,
