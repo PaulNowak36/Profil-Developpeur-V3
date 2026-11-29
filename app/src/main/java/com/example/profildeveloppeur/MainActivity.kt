@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -136,6 +137,9 @@ fun DeveloperScreen(profil: ProfilUi, modifier: Modifier = Modifier) {
     var showPortfolio by rememberSaveable {
         mutableStateOf(false)
     }
+
+
+
     DeveloperFile(
         profile = profil,
         isShown = showPortfolio,
@@ -304,7 +308,7 @@ fun DeveloperPortfolio(
             )
             Spacer(Modifier.height(16.dp))
             ExperienceSection(
-                experienceList = experienceList
+                experiences = experienceList
             )
 
     }
@@ -341,15 +345,22 @@ fun DeveloperSkillsList(
 
 @Composable
 fun ExperienceSection(
-    experienceList: List<ExperienceUI>,
+    experiences: List<ExperienceUI>,
     modifier: Modifier = Modifier
 ) {
+    var searchQuery by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    val filteredExperiences = remember(experiences, searchQuery) {
+        experiences.filter { experience ->
+            experience.title.contains(searchQuery, ignoreCase = true) ||
+                    experience.description.contains(searchQuery, ignoreCase = true)
+        }
+    }
     Column(
         modifier = modifier
     ) {
-        var searchQuery by rememberSaveable {
-            mutableStateOf("")
-        }
         Text(
             text = "Mes expériences :",
             style = MaterialTheme.typography.titleMedium,
@@ -371,7 +382,7 @@ fun ExperienceSection(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            items(experienceList) { experience ->
+            items(filteredExperiences) { experience ->
                 ExperienceCard(
                     experience = experience,
                     modifier = modifier
