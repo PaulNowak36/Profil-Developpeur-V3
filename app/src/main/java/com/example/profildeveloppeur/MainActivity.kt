@@ -105,9 +105,9 @@ fun sampleDeveloper2(): ProfilUi {
 fun sampleExperience(): ExperienceUI {
     return ExperienceUI(
         id = 1,
-        title = "Développeur Full Stack (Stage)",
-        dates = "Novembre 2025 - Mars 2026",
-        description = "Réalisation de prototypes d'applications web"
+        title = "Solunna Umbra (projet)",
+        dates = "Depuis Juin 2025",
+        description = "Développement de Tactical RPG sur Godot"
     )
 }
 
@@ -116,12 +116,18 @@ fun sampleExperiences(): List<ExperienceUI> {
         sampleExperience(),
         ExperienceUI(
             id = 2,
+            title = "Développeur Full Stack (Stage)",
+            dates = "Novembre 2025 - Mars 2026",
+            description = "Réalisation de prototypes d'applications web"
+        ),
+        ExperienceUI(
+            id = 3,
             title = "Informatique embarqué (Stage)",
             dates = "Mars 2021 - Juin 2021",
             description = "Prototype de porte automatique pour poulailler"
         ),
         ExperienceUI(
-            id = 3,
+            id = 4,
             title = "Installation de logiciel (Stage)",
             dates = "Mars 2021 - Juin 2021",
             description = "Choix et installation du CRM"
@@ -352,10 +358,21 @@ fun ExperienceSection(
         mutableStateOf("")
     }
 
-    val filteredExperiences = remember(experiences, searchQuery) {
+    var showOnlyFinishedExperiences by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    val filteredExperiences = remember(experiences, searchQuery, showOnlyFinishedExperiences) {
         experiences.filter { experience ->
-            experience.title.contains(searchQuery, ignoreCase = true) ||
+
+            val matchesSearch =
+                experience.title.contains(searchQuery, ignoreCase = true) ||
                     experience.description.contains(searchQuery, ignoreCase = true)
+
+            val matchesDates =
+                !showOnlyFinishedExperiences || !experience.dates.contains("Depuis", ignoreCase = true)
+
+            matchesSearch && matchesDates
         }
     }
     Column(
@@ -381,6 +398,21 @@ fun ExperienceSection(
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
+            }
+            item {
+                Button(
+                    onClick = {
+                        showOnlyFinishedExperiences = !showOnlyFinishedExperiences
+                    }
+                ) {
+                    Text(
+                        text = if (showOnlyFinishedExperiences) {
+                            "Afficher toutes les expériences"
+                        } else {
+                            "Afficher uniquement les expériences finies"
+                        }
+                    )
+                }
             }
             items(filteredExperiences) { experience ->
                 ExperienceCard(
