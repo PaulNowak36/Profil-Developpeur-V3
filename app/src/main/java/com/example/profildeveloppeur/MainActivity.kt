@@ -264,7 +264,10 @@ fun DeveloperHeading(
     title: String,
     modifier: Modifier = Modifier
 ) {
-    Surface(color = Color.LightGray, shape = MaterialTheme.shapes.medium) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = MaterialTheme.shapes.medium
+    ) {
         Column {
             DeveloperName(
                 name = name,
@@ -611,15 +614,13 @@ fun DeveloperScreenPreview() {
     }
 }
 
-
-
 @Preview(showBackground = true)
 @Composable
-fun ProductSkillsHiddenPreview() {
-    ProfilDeveloppeurTheme {
+fun ProductDarkModePreview() {
+    ProfilDeveloppeurTheme  (darkTheme = true) {
         DeveloperFile(
             profile = sampleDeveloper2(),
-            isShown = false,
+            isShown = true,
             onPortfolioClick = {
                 // Plus tard : afficher le portfolio du développeur
             },
@@ -634,8 +635,8 @@ fun ProductSkillsHiddenPreview() {
 
 @Preview(showBackground = true)
 @Composable
-fun ProductSkillsShownPreview() {
-    ProfilDeveloppeurTheme {
+fun ProductLightModePreview() {
+    ProfilDeveloppeurTheme  (darkTheme = false) {
         DeveloperFile(
             profile = sampleDeveloper2(),
             isShown = true,
