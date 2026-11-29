@@ -329,7 +329,7 @@ fun DeveloperPortfolio(
             DeveloperSkillsList(
                 skillsList = skillsList
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
             ExperienceSection(
                 experiences = experienceList,
 
@@ -411,7 +411,6 @@ fun ExperienceSection(
             text = "Mes expériences :",
             style = MaterialTheme.typography.titleMedium,
         )
-        Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { newValue ->
