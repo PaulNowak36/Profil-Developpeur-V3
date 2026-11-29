@@ -400,6 +400,12 @@ fun ExperienceSection(
                 )
             }
             item {
+                Text(
+                    text = "${filteredExperiences.size} expérience(s) affichée(s)",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            item {
                 Button(
                     onClick = {
                         showOnlyFinishedExperiences = !showOnlyFinishedExperiences
