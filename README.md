@@ -93,7 +93,7 @@ Le thème du projet s'intitule **ProfilDeveloppeurTheme** : c'est lui qui gère 
 
 Le **ColorScheme** est séparé en 2 familles : **LightColorScheme** et **DarkColorScheme**, qui définissent les couleurs respectivement pour les modes clair et sombre. Le thème choisit automatiquement la bonne palette selon le mode du système (`isSystemInDarkTheme()`), et les deux modes peuvent maintenant être testés grâce aux previews.
 
-Des couleurs majoritairement **vertes** sont utilisées comme couleur principale, notamment pour souligner l'importance du **nom** du profil, ainsi que pour les boutons et les jetons **Compétences**.
+Des couleurs majoritairement **bleues** sont utilisées comme couleur principale, notamment pour souligner l'importance du **nom** du profil, ainsi que pour les boutons et les jetons **Compétences**.
 
 Sur Android 12 et plus, le thème utilise les **couleurs dynamiques** (`dynamicColor`), calculées à partir du fond d'écran de l'appareil.
 
