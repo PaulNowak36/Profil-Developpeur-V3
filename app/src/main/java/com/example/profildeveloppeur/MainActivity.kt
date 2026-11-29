@@ -46,15 +46,18 @@ import androidx.compose.ui.unit.sp
 import com.example.profildeveloppeur.ExperienceUI
 import com.example.profildeveloppeur.ui.theme.ProfilDeveloppeurTheme
 
+// Point d’entrée visuel principal de l’application.
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             ProfilDeveloppeurTheme {
+                // Définit l'apparence originale d el'application
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     DeveloperScreen(
-                        profil = sampleDeveloper(),
+                        // Représente le premier écran de l'application
+                        profil = sampleProfile(),
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -74,6 +77,7 @@ data class ProfilUi(
     val experiencesList: List<ExperienceUI>
 )
 
+// Donnée Expérience locale
 data class ExperienceUI(
     val id: Int,
     val title: String,
@@ -81,7 +85,8 @@ data class ExperienceUI(
     val description: String,
 )
 
-fun sampleDeveloper(): ProfilUi {
+// Profil d'exemple
+fun sampleProfile(): ProfilUi {
     return ProfilUi(
         name = "Paul NOWAK",
         title = "Concepteur Développeur",
@@ -93,18 +98,7 @@ fun sampleDeveloper(): ProfilUi {
     )
 }
 
-fun sampleDeveloper2(): ProfilUi {
-    return ProfilUi(
-        name = "Paul NOWAK",
-        title = "Développeur Full Stack",
-        skillsList = sampleSkills(),
-        description = "Etudiant en première année de mastère spécialisé dans l'architecture des logiciels.",
-        mail = "p.nowak@myskolae.fr",
-        experiencesList = sampleExperiences(),
-        phoneNumber = "06 86 92 04 17",
-    )
-}
-
+// Expérience d'exemple
 fun sampleExperience(): ExperienceUI {
     return ExperienceUI(
         id = 1,
@@ -114,10 +108,12 @@ fun sampleExperience(): ExperienceUI {
     )
 }
 
+// Exemples de liste de compétences
 fun sampleSkills(): List<String> {
     return listOf("C++", "Python", "HTML", "TypeScript", "Go", "Node.js", "React")
 }
 
+// Liste d'exemples d'expériences
 fun sampleExperiences(): List<ExperienceUI> {
     return listOf(
         sampleExperience(),
@@ -147,11 +143,11 @@ fun sampleExperiences(): List<ExperienceUI> {
 // L'écran du profil développeur
 @Composable
 fun DeveloperScreen(profil: ProfilUi, modifier: Modifier = Modifier) {
+
+    // Etat montrant si le portolio est affiché ou non
     var showPortfolio by rememberSaveable {
         mutableStateOf(false)
     }
-
-
 
     DeveloperFile(
         profile = profil,
@@ -160,9 +156,6 @@ fun DeveloperScreen(profil: ProfilUi, modifier: Modifier = Modifier) {
         onPortfolioClick = {
             showPortfolio = !showPortfolio
         },
-        onFileClick = {
-            // Plus tard : ouvrir le détail de la fiche développeur
-        },
         modifier = Modifier
     )
 }
@@ -170,34 +163,6 @@ fun DeveloperScreen(profil: ProfilUi, modifier: Modifier = Modifier) {
 @Composable
 fun DeveloperFile(
     profile: ProfilUi,
-    isShown: Boolean,
-    onPortfolioClick: () -> Unit,
-    onFileClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.background,
-        modifier = modifier
-            .clickable(
-                role = Role.Button,
-                onClick = onFileClick
-            )
-            .semantics {
-                contentDescription = "Ouvrir le détail de la fiche développeur."
-            }
-    ) {
-        DeveloperFileContent(
-            Profile = profile,
-            isShown = isShown,
-            onPortfolioClick = onPortfolioClick,
-            modifier = modifier.padding(4.dp)
-        )
-    }
-}
-
-@Composable
-fun DeveloperFileContent(
-    Profile: ProfilUi,
     isShown: Boolean,
     onPortfolioClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -213,15 +178,15 @@ fun DeveloperFileContent(
     ) {
         item {
             DeveloperHeading(
-                name = Profile.name,
-                title = Profile.title,
+                name = profile.name,
+                title = profile.title,
                 modifier = modifier
                     .fillMaxWidth()
             )
         }
         item {
             DeveloperDescription(
-                text = Profile.description,
+                text = profile.description,
                 modifier = modifier
                     .fillMaxWidth()
             )
@@ -244,8 +209,8 @@ fun DeveloperFileContent(
         item {
             if (isShown ) {
                 DeveloperPortfolio(
-                    experienceList = Profile.experiencesList,
-                    skillsList = Profile.skillsList,
+                    experienceList = profile.experiencesList,
+                    skillsList = profile.skillsList,
                     modifier = modifier
                 )
             }
@@ -253,8 +218,8 @@ fun DeveloperFileContent(
 
         item {
             ContactZone(
-                mail = Profile.mail,
-                phoneNumber = Profile.phoneNumber,
+                mail = profile.mail,
+                phoneNumber = profile.phoneNumber,
                 modifier = modifier
             )
         }
@@ -614,7 +579,7 @@ fun DeveloperPhoneNumber(
 @Composable
 fun DeveloperScreenPreview() {
     ProfilDeveloppeurTheme {
-        DeveloperScreen(profil = sampleDeveloper())
+        DeveloperScreen(profil = sampleProfile())
     }
 }
 
@@ -623,14 +588,9 @@ fun DeveloperScreenPreview() {
 fun ProductDarkModePreview() {
     ProfilDeveloppeurTheme  (darkTheme = true) {
         DeveloperFile(
-            profile = sampleDeveloper2(),
+            profile = sampleProfile(),
             isShown = true,
-            onPortfolioClick = {
-                // Plus tard : afficher le portfolio du développeur
-            },
-            onFileClick = {
-                // Plus tard : ouvrir le détail de la fiche développeur
-            },
+            onPortfolioClick = {},
             modifier = Modifier
 
         )
@@ -642,14 +602,9 @@ fun ProductDarkModePreview() {
 fun ProductLightModePreview() {
     ProfilDeveloppeurTheme  (darkTheme = false) {
         DeveloperFile(
-            profile = sampleDeveloper2(),
+            profile = sampleProfile(),
             isShown = true,
-            onPortfolioClick = {
-                // Plus tard : afficher le portfolio du développeur
-            },
-            onFileClick = {
-                // Plus tard : ouvrir le détail de la fiche développeur
-            },
+            onPortfolioClick = {},
             modifier = Modifier
 
         )
