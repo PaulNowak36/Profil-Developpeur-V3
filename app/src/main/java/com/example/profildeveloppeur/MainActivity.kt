@@ -152,7 +152,6 @@ fun DeveloperScreen(profil: ProfilUi, modifier: Modifier = Modifier) {
     DeveloperFile(
         profile = profil,
         isShown = showPortfolio,
-
         onPortfolioClick = {
             showPortfolio = !showPortfolio
         },
@@ -160,6 +159,7 @@ fun DeveloperScreen(profil: ProfilUi, modifier: Modifier = Modifier) {
     )
 }
 
+// Composant représentant la fiche profile du développeur
 @Composable
 fun DeveloperFile(
     profile: ProfilUi,
@@ -168,6 +168,7 @@ fun DeveloperFile(
     modifier: Modifier = Modifier
 ) {
 
+    // Met en place uen liste pour contenir les composants de DeveloperFile et permettre de scroller verticalement
     LazyColumn (
         modifier = modifier
             .fillMaxSize()
@@ -192,6 +193,7 @@ fun DeveloperFile(
             )
         }
         item {
+            // Bouton qui permet de montrer/cacher le portfolio du profil
             Button(
                 onClick = onPortfolioClick,
                 modifier = Modifier
@@ -207,6 +209,7 @@ fun DeveloperFile(
         }
 
         item {
+            // Affiche le porfolio si la valeur isShown (mise à jour par le bouton ci-dessus) est true
             if (isShown ) {
                 DeveloperPortfolio(
                     experienceList = profile.experiencesList,
@@ -227,6 +230,7 @@ fun DeveloperFile(
     }
 }
 
+// En-tête de la fiche développeur contenant son nom et son titre
 @Composable
 fun DeveloperHeading(
     name: String,
@@ -251,6 +255,7 @@ fun DeveloperHeading(
     }
 }
 
+// Le nom du développeur
 @Composable
 fun DeveloperName(
     name: String,
@@ -264,6 +269,7 @@ fun DeveloperName(
     )
 }
 
+// Le titre du développeur
 @Composable
 fun DeveloperTitle(
     title: String,
@@ -277,6 +283,7 @@ fun DeveloperTitle(
     )
 }
 
+// Représentation courte du profil sous forme de texte
 @Composable
 fun DeveloperDescription(
     text: String,
@@ -290,6 +297,7 @@ fun DeveloperDescription(
     )
 }
 
+// Contient le portfolio du développeur avec son parcours, soit ses compétences et ses expériences
 @Composable
 fun DeveloperPortfolio(
     skillsList: List<String>,
@@ -312,6 +320,7 @@ fun DeveloperPortfolio(
 
 }
 
+// Composant contenant la liste complète des compétences du développeur
 @Composable
 fun DeveloperSkillsList(
     skillsList: List<String>,
@@ -325,6 +334,7 @@ fun DeveloperSkillsList(
             style = MaterialTheme.typography.titleMedium,
         )
         Spacer(Modifier.height(8.dp))
+        // Affiche une liste horizontale pour chaque skill du développeur
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -338,35 +348,44 @@ fun DeveloperSkillsList(
 
 }
 
+// Composant stateful parent qui gère l'état de la section Expérience
 @Composable
 fun ExperienceSectionContainer(
     experiences: List<ExperienceUI>,
     modifier: Modifier = Modifier
 ) {
+    // Etat pour garder en mémoire la recherche utilisateur
     var searchQuery by rememberSaveable {
         mutableStateOf("")
     }
 
+    // Etat pour rechercher uniquement les expériences achevées
     var showOnlyFinishedExperiences by rememberSaveable {
         mutableStateOf(false)
     }
 
+    // Calcul des expériences filtrées selon la recherche utilisateur et le booléen showOnlyFinishedExperiences
     val filteredExperiences = remember(experiences, searchQuery, showOnlyFinishedExperiences) {
         experiences.filter { experience ->
 
+            // Vérifie si le titre ou la description de l'expérience coincide avec searchQuery
             val matchesSearch =
                 experience.title.contains(searchQuery, ignoreCase = true) ||
                         experience.description.contains(searchQuery, ignoreCase = true)
 
+            // Si matchesDates est true, on garde que les expériences qui sont achevées
             val matchesDates =
                 !showOnlyFinishedExperiences || !experience.dates.contains("Depuis", ignoreCase = true)
 
             matchesSearch && matchesDates
         }
     }
+    // Etat local pour les expériences favorites
     var favoriteExperiencesIds by rememberSaveable {
         mutableStateOf(listOf<Int>())
     }
+
+    // Fonction de modification des expériences favorites
     fun toggleFavorite(experienceId: Int) {
         favoriteExperiencesIds = if (favoriteExperiencesIds.contains(experienceId)) {
             favoriteExperiencesIds - experienceId
@@ -395,6 +414,8 @@ fun ExperienceSectionContainer(
 
 }
 
+// Composant enfant de la section expérience
+// Affiche les données et transmet les évènements à ExperienceSectionContainer
 @Composable
 fun ExperienceSection(
     experiences: List<ExperienceUI>,
@@ -416,6 +437,7 @@ fun ExperienceSection(
             text = "Mes expériences :",
             style = MaterialTheme.typography.titleMedium,
         )
+        // Champ de recherche pour expériences
         OutlinedTextField(
             value = searchQuery,
             onValueChange = onSearchQueryChange,
@@ -425,13 +447,13 @@ fun ExperienceSection(
             modifier = Modifier.fillMaxWidth()
         )
 
-
+        // Affiche le nombre de résultats
         Text(
             text = "${experiences.size} expérience(s) affichée(s)",
             style = MaterialTheme.typography.bodyMedium
         )
 
-
+        // Bouton pour filtrer les expériences finies
         Button(
             onClick = onToggleFinishedFilter
         ) {
@@ -444,6 +466,7 @@ fun ExperienceSection(
             )
         }
 
+        // Affiche chaque carte d'expérience
         experiences.forEach { experience ->
                 ExperienceCard(
                     experience = experience,
@@ -459,6 +482,7 @@ fun ExperienceSection(
 
 }
 
+// Carte d'expérience avec son titre, ses dates, et sa description
 @Composable
 fun ExperienceCard(
     experience: ExperienceUI,
@@ -482,6 +506,8 @@ fun ExperienceCard(
                 text = experience.description,
                 style = MaterialTheme.typography.bodyMedium
             )
+
+            // Bouton pour ajouter/retirer cette expérience des favorites
             Button(onClick = onFavoriteClick) {
                 Text(
                     text = if (isFavorite) {
@@ -495,7 +521,7 @@ fun ExperienceCard(
     }
 }
 
-
+// Composant affichant une compétence avec un aspect de petit bloc visuel
 @Composable
 fun DeveloperSkillChip(
     label : String,
@@ -516,6 +542,7 @@ fun DeveloperSkillChip(
 
 }
 
+// Composant affichant les données de contact du profil
 @Composable
 fun ContactZone(
     mail: String,
@@ -548,6 +575,7 @@ fun ContactZone(
     }
 }
 
+// Composant affichant le mail du profil
 @Composable
 fun DeveloperMail(
     mail : String,
@@ -561,6 +589,7 @@ fun DeveloperMail(
     )
 }
 
+// Composant affichant le numéro de téléphone du profil
 @Composable
 fun DeveloperPhoneNumber(
     phoneNumber : String,
