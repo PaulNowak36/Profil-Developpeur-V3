@@ -54,8 +54,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+data class DeveloperFileUiState(
+    val profile: ProfilUi = ProfilUi(),
+    val experiences: List<ExperienceUI> = emptyList(),
+    val skills: List<String> = emptyList(),
+    val searchQuery: String = "",
+    val showPortfolio: Boolean = false,
+    val showOnlyFinishedExperiences: Boolean = false,
+    val favoriteProductIds: List<Int> = emptyList()
+)
+
 // Composant contenant l'état de l'écran développeur lors d'une mise à jour de l'interface
-class DeveloperViewModel : ViewModel() {
+class DeveloperFileViewModel : ViewModel() {
 
     // Donnée représentant le profil
     val profile: ProfilUi = sampleProfile()
@@ -125,13 +135,13 @@ class DeveloperViewModel : ViewModel() {
 
 // Donnée Profil locale
 data class ProfilUi(
-    val name: String,
-    val title: String,
-    val description: String,
-    val mail: String,
-    val phoneNumber: String,
-    val skillsList: List<String>,
-    val experiencesList: List<ExperienceUI>
+    val name: String = "",
+    val title: String = "",
+    val description: String = "",
+    val mail: String = "",
+    val phoneNumber: String = "",
+    val skillsList: List<String> = emptyList(),
+    val experiencesList: List<ExperienceUI> = emptyList()
 )
 
 // Donnée Expérience locale
@@ -200,7 +210,7 @@ fun sampleExperiences(): List<ExperienceUI> {
 // L'écran du profil développeur
 @Composable
 fun DeveloperFileContainer(
-    viewModel: DeveloperViewModel = viewModel(),
+    viewModel: DeveloperFileViewModel = viewModel(),
     modifier: Modifier = Modifier) {
 
 
