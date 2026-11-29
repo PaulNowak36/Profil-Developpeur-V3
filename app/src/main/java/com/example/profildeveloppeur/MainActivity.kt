@@ -25,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -34,6 +35,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.profildeveloppeur.ui.theme.ProfilDeveloppeurTheme
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlin.math.exp
 
 // Point d’entrée visuel principal de l’application.
 class MainActivity : ComponentActivity() {
@@ -54,6 +60,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// Classe representant l'état complet du profil développeur
 data class DeveloperFileUiState(
     val profile: ProfilUi = ProfilUi(),
     val experiences: List<ExperienceUI> = emptyList(),
@@ -61,64 +68,96 @@ data class DeveloperFileUiState(
     val searchQuery: String = "",
     val showPortfolio: Boolean = false,
     val showOnlyFinishedExperiences: Boolean = false,
-    val favoriteProductIds: List<Int> = emptyList()
+    val favoriteExperiencesIds: List<Int> = emptyList()
 )
 
 // Composant contenant l'état de l'écran développeur lors d'une mise à jour de l'interface
+// Utilise un stateflow
 class DeveloperFileViewModel : ViewModel() {
 
-    // Donnée représentant le profil
-    val profile: ProfilUi = sampleProfile()
-
-    // Données représentant la liste locale des expériences
+    // Données représentant le profil, les experiences et les compétences
+    private val onlyProfile: ProfilUi = sampleProfile()
     private val allExperiences: List<ExperienceUI> = sampleExperiences()
+    private val allSkills: List<String> = sampleSkills()
 
-    // Données représentant la liste locale des compétences
-    val skills: List<String> = sampleSkills()
+    // Contient un objet DeveloperFileUiState
+    // Viewmodel modifie l'état et l'interface observe
+    // _uistate reste privé
+    private val _uiState = MutableStateFlow(
+        DeveloperFileUiState(
+            profile = onlyProfile,
+            experiences = allExperiences,
+            skills = allSkills
+        )
+    )
 
-    // Etat montrant si le portolio est affiché ou non
-    var showPortfolio by mutableStateOf(false)
-        private set
+    // Reste public pour que l'interface puisse observer l'état
+    val uiState: StateFlow<DeveloperFileUiState> = _uiState.asStateFlow()
 
     // Met à jour la valeur de showPortfolio
     fun onPortfolioClick() {
-        showPortfolio = !showPortfolio
+        _uiState.update { currentState ->
+            val newshowPortfolio = !currentState.showPortfolio
+            currentState.copy(
+                showPortfolio = newshowPortfolio,
+            )
+        }
     }
-
-    // Etat pour garder en mémoire la recherche
-    var searchQuery by mutableStateOf("")
-        private set
 
     // Mise à jour de la recherche
+    // Produit une nouvelle copie de l'état
     fun onSearchQueryChange(newValue: String) {
-        searchQuery = newValue
+        _uiState.update { currentState ->
+            currentState.copy(
+                searchQuery = newValue,
+                experiences = filterExperiences(
+                    searchQuery = newValue,
+                    showOnlyFinishedExperiences = currentState.showOnlyFinishedExperiences
+                )
+            )
+        }
     }
-
-    // Etat pour rechercher uniquement les expériences achevées
-    var showOnlyFinishedExperiences by mutableStateOf(false)
-        private set
 
     // Met à jour la valeur de showOnlyFinishedExperiences
+    // Calcule la nouvelle valeur du filtre puis recalcule les experiences avec cette nouvelle valeur
+
     fun onToggleFinishedFilter() {
-        showOnlyFinishedExperiences = !showOnlyFinishedExperiences
+        _uiState.update { currentState ->
+            val newshowOnlyFinishedExperiences = !currentState.showOnlyFinishedExperiences
+            currentState.copy(
+                showOnlyFinishedExperiences = newshowOnlyFinishedExperiences,
+                experiences = filterExperiences(
+                    searchQuery = currentState.searchQuery,
+                    showOnlyFinishedExperiences = newshowOnlyFinishedExperiences
+                )
+            )
+        }
     }
 
-    // Etat local pour les expériences favorites
-    var favoriteExperiencesIds by mutableStateOf(listOf<Int>())
-        private set
-
     // Stocke les expériences favorites dans une liste d'identifiants
+    // On crée une nouvelle liste puis on crée un nouvel état avec cette liste
     fun onFavoriteClick(experienceId: Int) {
-        favoriteExperiencesIds = if (favoriteExperiencesIds.contains(experienceId)) {
-            favoriteExperiencesIds - experienceId
-        } else {
-            favoriteExperiencesIds + experienceId
+        _uiState.update { currentState ->
+            val newFavoriteIds =
+                if (currentState.favoriteExperiencesIds.contains(experienceId)) {
+                    currentState.favoriteExperiencesIds - experienceId
+                } else {
+                    currentState.favoriteExperiencesIds + experienceId
+                }
+
+            currentState.copy(
+                favoriteExperiencesIds = newFavoriteIds
+            )
         }
     }
 
     // Calcul des expériences filtrées selon la recherche utilisateur et le booléen showOnlyFinishedExperiences
-    val filteredExperiences: List<ExperienceUI>
-        get() = allExperiences.filter { experience ->
+    private fun filterExperiences(
+        searchQuery: String,
+        showOnlyFinishedExperiences: Boolean
+    ): List<ExperienceUI> {
+        return allExperiences.filter{
+            experience ->
             val matchesSearch =
                 experience.title.contains(searchQuery, ignoreCase = true) ||
                         experience.description.contains(searchQuery, ignoreCase = true)
@@ -129,6 +168,8 @@ class DeveloperFileViewModel : ViewModel() {
                 )
             matchesSearch && matchesDates
         }
+    }
+
 
 
 }
@@ -213,17 +254,19 @@ fun DeveloperFileContainer(
     viewModel: DeveloperFileViewModel = viewModel(),
     modifier: Modifier = Modifier) {
 
+    // Transforme le stateflow en état compose lisible
+    val uiState by viewModel.uiState.collectAsState()
 
     DeveloperFileScreen(
-        profile = viewModel.profile,
-        experiences = viewModel.filteredExperiences,
-        isShown = viewModel.showPortfolio,
+        profile = uiState.profile,
+        experiences = uiState.experiences,
+        isShown = uiState.showPortfolio,
         onPortfolioClick = viewModel::onPortfolioClick,
-        searchQuery = viewModel.searchQuery,
+        searchQuery = uiState.searchQuery,
         onSearchQueryChange = viewModel::onSearchQueryChange,
-        showOnlyFinishedExperiences = viewModel.showOnlyFinishedExperiences,
+        showOnlyFinishedExperiences = uiState.showOnlyFinishedExperiences,
         onToggleFinishedFilter = viewModel::onToggleFinishedFilter,
-        favoriteExperiencesIds = viewModel.favoriteExperiencesIds,
+        favoriteExperiencesIds = uiState.favoriteExperiencesIds,
         onFavoriteClick = viewModel::onFavoriteClick,
         modifier = modifier
     )
