@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -145,7 +146,7 @@ fun DeveloperScreen(profil: ProfilUi, modifier: Modifier = Modifier) {
         onFileClick = {
             // Plus tard : ouvrir le détail de la fiche développeur
         },
-        modifier = modifier.padding(16.dp)
+        modifier = Modifier
     )
 }
 
@@ -172,7 +173,7 @@ fun DeveloperFile(
             Profile = profile,
             isShown = isShown,
             onPortfolioClick = onPortfolioClick,
-            modifier = modifier
+            modifier = modifier.padding(4.dp)
         )
     }
 }
@@ -191,37 +192,42 @@ fun DeveloperFileContent(
         DeveloperHeading(
             name = Profile.name,
             title = Profile.title,
-            modifier = modifier.fillMaxWidth()
+            modifier = modifier.padding(2.dp).fillMaxWidth()
         )
+        Spacer(Modifier.height(4.dp))
         DeveloperDescription(
             text = Profile.description,
             modifier = modifier
                 .fillMaxWidth()
-                
         )
-        Button(onClick = onPortfolioClick) {
-            Text(
-                text = if (isShown) {
-                    "Cacher le portfolio ▲"
-                } else {
-                    "Montrer le portfolio ▼"
-                },
-            )
-        }
-        if (isShown ) {
-            DeveloperPortfolio(
-                experienceList = Profile.experiencesList,
-                skillsList = Profile.skillsList,
+
+            Button(
+                onClick = onPortfolioClick,
+                modifier = modifier.padding(4.dp)
+            ) {
+                Text(
+                    text = if (isShown) {
+                        "Cacher le portfolio ▲"
+                    } else {
+                        "Montrer le portfolio ▼"
+                    },
+                )
+            }
+
+            if (isShown ) {
+                DeveloperPortfolio(
+                    experienceList = Profile.experiencesList,
+                    skillsList = Profile.skillsList,
+                    modifier = modifier
+                )
+            }
+
+            ContactZone(
+                mail = Profile.mail,
+                phoneNumber = Profile.phoneNumber,
                 modifier = modifier
             )
         }
-        ContactZone(
-            mail = Profile.mail,
-            phoneNumber = Profile.phoneNumber,
-            modifier = modifier
-        )
-    }
-
 }
 
 @Composable
@@ -296,7 +302,7 @@ fun DeveloperPortfolio(
             DeveloperSkillsList(
                 skillsList = skillsList
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(16.dp))
             ExperienceSection(
                 experienceList = experienceList
             )
@@ -341,6 +347,9 @@ fun ExperienceSection(
     Column(
         modifier = modifier
     ) {
+        var searchQuery by rememberSaveable {
+            mutableStateOf("")
+        }
         Text(
             text = "Mes expériences :",
             style = MaterialTheme.typography.titleMedium,
@@ -348,8 +357,20 @@ fun ExperienceSection(
         Spacer(Modifier.height(8.dp))
         LazyColumn(
             modifier = modifier,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { newValue ->
+                        searchQuery = newValue
+                    },
+                    label = {
+                        Text(text = "Rechercher une expérience")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
             items(experienceList) { experience ->
                 ExperienceCard(
                     experience = experience,
@@ -474,24 +495,7 @@ fun DeveloperScreenPreview() {
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun ProductSkillsShownPreview() {
-    ProfilDeveloppeurTheme {
-        DeveloperFile(
-            profile = sampleDeveloper2(),
-            isShown = true,
-            onPortfolioClick = {
-                // Plus tard : afficher le portfolio du développeur
-            },
-            onFileClick = {
-                // Plus tard : ouvrir le détail de la fiche développeur
-            },
-            modifier = Modifier
-                .padding(16.dp)
-        )
-    }
-}
+
 
 @Preview(showBackground = true)
 @Composable
@@ -507,7 +511,26 @@ fun ProductSkillsHiddenPreview() {
                 // Plus tard : ouvrir le détail de la fiche développeur
             },
             modifier = Modifier
-                .padding(16.dp)
+
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ProductSkillsShownPreview() {
+    ProfilDeveloppeurTheme {
+        DeveloperFile(
+            profile = sampleDeveloper2(),
+            isShown = true,
+            onPortfolioClick = {
+                // Plus tard : afficher le portfolio du développeur
+            },
+            onFileClick = {
+                // Plus tard : ouvrir le détail de la fiche développeur
+            },
+            modifier = Modifier
+
         )
     }
 }
