@@ -4,10 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -196,24 +198,33 @@ fun DeveloperFileContent(
     modifier: Modifier = Modifier
 ) {
 
-    Column (
-        modifier = modifier.fillMaxSize()
-    ) {
-        DeveloperHeading(
-            name = Profile.name,
-            title = Profile.title,
-            modifier = modifier.padding(2.dp).fillMaxWidth()
-        )
-        Spacer(Modifier.height(4.dp))
-        DeveloperDescription(
-            text = Profile.description,
-            modifier = modifier
-                .fillMaxWidth()
-        )
+    LazyColumn (
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentPadding = PaddingValues(16.dp),
+        // Ajoute une marge intérieure autour du contenu de la liste
 
+    ) {
+        item {
+            DeveloperHeading(
+                name = Profile.name,
+                title = Profile.title,
+                modifier = modifier
+                    .fillMaxWidth()
+            )
+        }
+        item {
+            DeveloperDescription(
+                text = Profile.description,
+                modifier = modifier
+                    .fillMaxWidth()
+            )
+        }
+        item {
             Button(
                 onClick = onPortfolioClick,
-                modifier = modifier.padding(4.dp)
+                modifier = Modifier
             ) {
                 Text(
                     text = if (isShown) {
@@ -223,7 +234,9 @@ fun DeveloperFileContent(
                     },
                 )
             }
+        }
 
+        item {
             if (isShown ) {
                 DeveloperPortfolio(
                     experienceList = Profile.experiencesList,
@@ -231,13 +244,17 @@ fun DeveloperFileContent(
                     modifier = modifier
                 )
             }
+        }
 
+        item {
             ContactZone(
                 mail = Profile.mail,
                 phoneNumber = Profile.phoneNumber,
                 modifier = modifier
             )
         }
+
+    }
 }
 
 @Composable
@@ -314,7 +331,8 @@ fun DeveloperPortfolio(
             )
             Spacer(Modifier.height(16.dp))
             ExperienceSection(
-                experiences = experienceList
+                experiences = experienceList,
+
             )
 
     }
@@ -327,7 +345,8 @@ fun DeveloperSkillsList(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
+        modifier = Modifier,
+
     ) {
         Text(
             text = "Mes compétences :",
@@ -335,13 +354,11 @@ fun DeveloperSkillsList(
         )
         Spacer(Modifier.height(8.dp))
         LazyRow(
-            modifier = modifier,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(skillsList) { skill ->
                 DeveloperSkillChip(
                     label = skill,
-                    modifier = modifier
                 )
             }
         }
@@ -375,58 +392,69 @@ fun ExperienceSection(
             matchesSearch && matchesDates
         }
     }
+    var favoriteExperiencesIds by rememberSaveable {
+        mutableStateOf(listOf<Int>())
+    }
+    fun toggleFavorite(experienceId: Int) {
+        favoriteExperiencesIds = if (favoriteExperiencesIds.contains(experienceId)) {
+            favoriteExperiencesIds - experienceId
+        } else {
+            favoriteExperiencesIds + experienceId
+        }
+    }
     Column(
-        modifier = modifier
+        modifier = Modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+        // Ajoute un espace vertical entre les éléments de la liste.
     ) {
         Text(
             text = "Mes expériences :",
             style = MaterialTheme.typography.titleMedium,
         )
         Spacer(Modifier.height(8.dp))
-        LazyColumn(
-            modifier = modifier,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { newValue ->
+                searchQuery = newValue
+            },
+            label = {
+                Text(text = "Rechercher une expérience")
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+
+        Text(
+            text = "${filteredExperiences.size} expérience(s) affichée(s)",
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+
+        Button(
+            onClick = {
+                showOnlyFinishedExperiences = !showOnlyFinishedExperiences
+            }
         ) {
-            item {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { newValue ->
-                        searchQuery = newValue
-                    },
-                    label = {
-                        Text(text = "Rechercher une expérience")
+            Text(
+                text = if (showOnlyFinishedExperiences) {
+                    "Afficher toutes les expériences"
+                } else {
+                    "Afficher uniquement les expériences finies"
+                }
+            )
+        }
+
+        filteredExperiences.forEach { experience ->
+                ExperienceCard(
+                    experience = experience,
+                    isFavorite = favoriteExperiencesIds.contains(experience.id),
+                    onFavoriteClick = {
+                        toggleFavorite(experience.id)
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
-            }
-            item {
-                Text(
-                    text = "${filteredExperiences.size} expérience(s) affichée(s)",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-            item {
-                Button(
-                    onClick = {
-                        showOnlyFinishedExperiences = !showOnlyFinishedExperiences
-                    }
-                ) {
-                    Text(
-                        text = if (showOnlyFinishedExperiences) {
-                            "Afficher toutes les expériences"
-                        } else {
-                            "Afficher uniquement les expériences finies"
-                        }
-                    )
-                }
-            }
-            items(filteredExperiences) { experience ->
-                ExperienceCard(
-                    experience = experience,
-                    modifier = modifier
-                )
-            }
         }
+
     }
 
 }
@@ -434,6 +462,8 @@ fun ExperienceSection(
 @Composable
 fun ExperienceCard(
     experience: ExperienceUI,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(modifier = modifier) {
@@ -445,13 +475,22 @@ fun ExperienceCard(
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = "Dates : ${experience.dates}",
+                text = experience.dates,
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
                 text = experience.description,
                 style = MaterialTheme.typography.bodyMedium
             )
+            Button(onClick = onFavoriteClick) {
+                Text(
+                    text = if (isFavorite) {
+                        "Retirer des favoris"
+                    } else {
+                        "Ajouter aux favoris"
+                    }
+                )
+            }
         }
     }
 }
