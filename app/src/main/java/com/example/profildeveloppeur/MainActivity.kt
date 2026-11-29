@@ -5,14 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,20 +27,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.profildeveloppeur.ExperienceUI
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.profildeveloppeur.ui.theme.ProfilDeveloppeurTheme
 
 // Point d’entrée visuel principal de l’application.
@@ -64,6 +53,75 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
+
+// Composant contenant l'état de l'écran développeur lors d'une mise à jour de l'interface
+class DeveloperViewModel : ViewModel() {
+
+    // Donnée représentant le profil
+    val profile: ProfilUi = sampleProfile()
+
+    // Données représentant la liste locale des expériences
+    private val allExperiences: List<ExperienceUI> = sampleExperiences()
+
+    // Données représentant la liste locale des compétences
+    val skills: List<String> = sampleSkills()
+
+    // Etat montrant si le portolio est affiché ou non
+    var showPortfolio by mutableStateOf(false)
+        private set
+
+    // Met à jour la valeur de showPortfolio
+    fun onPortfolioClick() {
+        showPortfolio = !showPortfolio
+    }
+
+    // Etat pour garder en mémoire la recherche
+    var searchQuery by mutableStateOf("")
+        private set
+
+    // Mise à jour de la recherche
+    fun onSearchQueryChange(newValue: String) {
+        searchQuery = newValue
+    }
+
+    // Etat pour rechercher uniquement les expériences achevées
+    var showOnlyFinishedExperiences by mutableStateOf(false)
+        private set
+
+    // Met à jour la valeur de showOnlyFinishedExperiences
+    fun onToggleFinishedFilter() {
+        showOnlyFinishedExperiences = !showOnlyFinishedExperiences
+    }
+
+    // Etat local pour les expériences favorites
+    var favoriteExperiencesIds by mutableStateOf(listOf<Int>())
+        private set
+
+    // Stocke les expériences favorites dans une liste d'identifiants
+    fun onFavoriteClick(experienceId: Int) {
+        favoriteExperiencesIds = if (favoriteExperiencesIds.contains(experienceId)) {
+            favoriteExperiencesIds - experienceId
+        } else {
+            favoriteExperiencesIds + experienceId
+        }
+    }
+
+    // Calcul des expériences filtrées selon la recherche utilisateur et le booléen showOnlyFinishedExperiences
+    val filteredExperiences: List<ExperienceUI>
+        get() = allExperiences.filter { experience ->
+            val matchesSearch =
+                experience.title.contains(searchQuery, ignoreCase = true) ||
+                        experience.description.contains(searchQuery, ignoreCase = true)
+            val matchesDates =
+                !showOnlyFinishedExperiences || !experience.dates.contains(
+                    "Depuis",
+                    ignoreCase = true
+                )
+            matchesSearch && matchesDates
+        }
+
+
 }
 
 // Donnée Profil locale
@@ -142,20 +200,24 @@ fun sampleExperiences(): List<ExperienceUI> {
 
 // L'écran du profil développeur
 @Composable
-fun DeveloperScreen(profil: ProfilUi, modifier: Modifier = Modifier) {
+fun DeveloperScreen(
+    profil: ProfilUi,
+    viewModel: DeveloperViewModel = viewModel(),
+    modifier: Modifier = Modifier) {
 
-    // Etat montrant si le portolio est affiché ou non
-    var showPortfolio by rememberSaveable {
-        mutableStateOf(false)
-    }
 
     DeveloperFile(
-        profile = profil,
-        isShown = showPortfolio,
-        onPortfolioClick = {
-            showPortfolio = !showPortfolio
-        },
-        modifier = Modifier
+        profile = viewModel.profile,
+        experiences = viewModel.filteredExperiences,
+        isShown = viewModel.showPortfolio,
+        onPortfolioClick = viewModel::onPortfolioClick,
+        searchQuery = viewModel.searchQuery,
+        onSearchQueryChange = viewModel::onSearchQueryChange,
+        showOnlyFinishedExperiences = viewModel.showOnlyFinishedExperiences,
+        onToggleFinishedFilter = viewModel::onToggleFinishedFilter,
+        favoriteExperiencesIds = viewModel.favoriteExperiencesIds,
+        onFavoriteClick = viewModel::onFavoriteClick,
+        modifier = modifier
     )
 }
 
@@ -163,8 +225,15 @@ fun DeveloperScreen(profil: ProfilUi, modifier: Modifier = Modifier) {
 @Composable
 fun DeveloperFile(
     profile: ProfilUi,
+    experiences: List<ExperienceUI>,
     isShown: Boolean,
     onPortfolioClick: () -> Unit,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    showOnlyFinishedExperiences: Boolean,
+    onToggleFinishedFilter: () -> Unit,
+    favoriteExperiencesIds: List<Int>,
+    onFavoriteClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
 
@@ -212,9 +281,14 @@ fun DeveloperFile(
             // Affiche le porfolio si la valeur isShown (mise à jour par le bouton ci-dessus) est true
             if (isShown ) {
                 DeveloperPortfolio(
-                    experienceList = profile.experiencesList,
                     skillsList = profile.skillsList,
-                    modifier = modifier
+                    experiences = experiences,          // la liste filtrée
+                    searchQuery = searchQuery,
+                    onSearchQueryChange = onSearchQueryChange,
+                    showOnlyFinishedExperiences = showOnlyFinishedExperiences,
+                    onToggleFinishedFilter = onToggleFinishedFilter,
+                    favoriteExperiencesIds = favoriteExperiencesIds,
+                    onFavoriteClick = onFavoriteClick
                 )
             }
         }
@@ -301,7 +375,13 @@ fun DeveloperDescription(
 @Composable
 fun DeveloperPortfolio(
     skillsList: List<String>,
-    experienceList: List<ExperienceUI>,
+    experiences: List<ExperienceUI>,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    showOnlyFinishedExperiences: Boolean,
+    onToggleFinishedFilter: () -> Unit,
+    favoriteExperiencesIds: List<Int>,
+    onFavoriteClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column (
@@ -311,8 +391,14 @@ fun DeveloperPortfolio(
                 skillsList = skillsList
             )
             Spacer(Modifier.height(8.dp))
-            ExperienceSectionContainer(
-                experiences = experienceList,
+            ExperienceSection(
+                experiences = experiences,
+                searchQuery = searchQuery,
+                onSearchQueryChange = onSearchQueryChange,
+                showOnlyFinishedExperiences = showOnlyFinishedExperiences,
+                onToggleFinishedFilter = onToggleFinishedFilter,
+                favoriteExperiencesIds = favoriteExperiencesIds,
+                onFavoriteClick = onFavoriteClick
 
             )
 
@@ -348,74 +434,8 @@ fun DeveloperSkillsList(
 
 }
 
-// Composant stateful parent qui gère l'état de la section Expérience
-@Composable
-fun ExperienceSectionContainer(
-    experiences: List<ExperienceUI>,
-    modifier: Modifier = Modifier
-) {
-    // Etat pour garder en mémoire la recherche utilisateur
-    var searchQuery by rememberSaveable {
-        mutableStateOf("")
-    }
-
-    // Etat pour rechercher uniquement les expériences achevées
-    var showOnlyFinishedExperiences by rememberSaveable {
-        mutableStateOf(false)
-    }
-
-    // Calcul des expériences filtrées selon la recherche utilisateur et le booléen showOnlyFinishedExperiences
-    val filteredExperiences = remember(experiences, searchQuery, showOnlyFinishedExperiences) {
-        experiences.filter { experience ->
-
-            // Vérifie si le titre ou la description de l'expérience coincide avec searchQuery
-            val matchesSearch =
-                experience.title.contains(searchQuery, ignoreCase = true) ||
-                        experience.description.contains(searchQuery, ignoreCase = true)
-
-            // Si matchesDates est true, on garde que les expériences qui sont achevées
-            val matchesDates =
-                !showOnlyFinishedExperiences || !experience.dates.contains("Depuis", ignoreCase = true)
-
-            matchesSearch && matchesDates
-        }
-    }
-    // Etat local pour les expériences favorites
-    var favoriteExperiencesIds by rememberSaveable {
-        mutableStateOf(listOf<Int>())
-    }
-
-    // Fonction de modification des expériences favorites
-    fun toggleFavorite(experienceId: Int) {
-        favoriteExperiencesIds = if (favoriteExperiencesIds.contains(experienceId)) {
-            favoriteExperiencesIds - experienceId
-        } else {
-            favoriteExperiencesIds + experienceId
-        }
-    }
-
-    ExperienceSection(
-        experiences = filteredExperiences,
-        searchQuery = searchQuery,
-        onSearchQueryChange=  { newValue ->
-            searchQuery = newValue
-        },
-        showOnlyFinishedExperiences = showOnlyFinishedExperiences,
-        onToggleFinishedFilter =  {
-            showOnlyFinishedExperiences = !showOnlyFinishedExperiences
-        },
-        favoriteExperiencesIds = favoriteExperiencesIds,
-        onFavoriteClick = { experienceID ->
-            toggleFavorite(experienceID)
-        },
-        modifier = modifier
-    )
-
-
-}
-
-// Composant enfant de la section expérience
-// Affiche les données et transmet les évènements à ExperienceSectionContainer
+// Composant affichant la section des expériences du profil
+// Affiche les données et transmet les évènements à son parent
 @Composable
 fun ExperienceSection(
     experiences: List<ExperienceUI>,
@@ -619,9 +639,15 @@ fun ProductDarkModePreview() {
     ProfilDeveloppeurTheme  (darkTheme = true) {
         DeveloperFile(
             profile = sampleProfile(),
+            experiences = sampleExperiences(),
             isShown = true,
             onPortfolioClick = {},
-            modifier = Modifier
+            searchQuery = "",
+            onSearchQueryChange = {},
+            showOnlyFinishedExperiences = false,
+            onToggleFinishedFilter = {},
+            favoriteExperiencesIds = listOf(1),
+            onFavoriteClick = {}
 
         )
     }
@@ -634,9 +660,15 @@ fun ProductLightModePreview() {
     ProfilDeveloppeurTheme  (darkTheme = false) {
         DeveloperFile(
             profile = sampleProfile(),
+            experiences = sampleExperiences(),
             isShown = true,
             onPortfolioClick = {},
-            modifier = Modifier
+            searchQuery = "",
+            onSearchQueryChange = {},
+            showOnlyFinishedExperiences = false,
+            onToggleFinishedFilter = {},
+            favoriteExperiencesIds = listOf(2, 3),
+            onFavoriteClick = {}
 
         )
     }
