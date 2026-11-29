@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.profildeveloppeur.ExperienceUI
 import com.example.profildeveloppeur.ui.theme.ProfilDeveloppeurTheme
 
 class MainActivity : ComponentActivity() {
@@ -330,7 +331,7 @@ fun DeveloperPortfolio(
                 skillsList = skillsList
             )
             Spacer(Modifier.height(8.dp))
-            ExperienceSection(
+            ExperienceSectionContainer(
                 experiences = experienceList,
 
             )
@@ -342,7 +343,6 @@ fun DeveloperPortfolio(
 @Composable
 fun DeveloperSkillsList(
     skillsList: List<String>,
-    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = Modifier,
@@ -367,7 +367,7 @@ fun DeveloperSkillsList(
 }
 
 @Composable
-fun ExperienceSection(
+fun ExperienceSectionContainer(
     experiences: List<ExperienceUI>,
     modifier: Modifier = Modifier
 ) {
@@ -384,7 +384,7 @@ fun ExperienceSection(
 
             val matchesSearch =
                 experience.title.contains(searchQuery, ignoreCase = true) ||
-                    experience.description.contains(searchQuery, ignoreCase = true)
+                        experience.description.contains(searchQuery, ignoreCase = true)
 
             val matchesDates =
                 !showOnlyFinishedExperiences || !experience.dates.contains("Depuis", ignoreCase = true)
@@ -402,6 +402,39 @@ fun ExperienceSection(
             favoriteExperiencesIds + experienceId
         }
     }
+
+    ExperienceSection(
+        experiences = filteredExperiences,
+        searchQuery = searchQuery,
+        onSearchQueryChange=  { newValue ->
+            searchQuery = newValue
+        },
+        showOnlyFinishedExperiences = showOnlyFinishedExperiences,
+        onToggleFinishedFilter =  {
+            showOnlyFinishedExperiences = !showOnlyFinishedExperiences
+        },
+        favoriteExperiencesIds = favoriteExperiencesIds,
+        onFavoriteClick = { experienceID ->
+            toggleFavorite(experienceID)
+        },
+        modifier = modifier
+    )
+
+
+}
+
+@Composable
+fun ExperienceSection(
+    experiences: List<ExperienceUI>,
+    searchQuery : String,
+    onSearchQueryChange: (String) -> Unit,
+    showOnlyFinishedExperiences: Boolean,
+    onToggleFinishedFilter: () -> Unit,
+    favoriteExperiencesIds: List<Int>,
+    onFavoriteClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+
     Column(
         modifier = Modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -413,9 +446,7 @@ fun ExperienceSection(
         )
         OutlinedTextField(
             value = searchQuery,
-            onValueChange = { newValue ->
-                searchQuery = newValue
-            },
+            onValueChange = onSearchQueryChange,
             label = {
                 Text(text = "Rechercher une expérience")
             },
@@ -424,15 +455,13 @@ fun ExperienceSection(
 
 
         Text(
-            text = "${filteredExperiences.size} expérience(s) affichée(s)",
+            text = "${experiences.size} expérience(s) affichée(s)",
             style = MaterialTheme.typography.bodyMedium
         )
 
 
         Button(
-            onClick = {
-                showOnlyFinishedExperiences = !showOnlyFinishedExperiences
-            }
+            onClick = onToggleFinishedFilter
         ) {
             Text(
                 text = if (showOnlyFinishedExperiences) {
@@ -443,12 +472,12 @@ fun ExperienceSection(
             )
         }
 
-        filteredExperiences.forEach { experience ->
+        experiences.forEach { experience ->
                 ExperienceCard(
                     experience = experience,
                     isFavorite = favoriteExperiencesIds.contains(experience.id),
                     onFavoriteClick = {
-                        toggleFavorite(experience.id)
+                        onFavoriteClick(experience.id)
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
