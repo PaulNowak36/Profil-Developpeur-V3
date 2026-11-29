@@ -86,7 +86,7 @@ fun sampleDeveloper(): ProfilUi {
         name = "Paul NOWAK",
         title = "Concepteur Développeur",
         description = "Etudiant en première année de mastère spécialisé dans l'architecture des logiciels.",
-        skillsList = listOf("C++", "Python", "TypeScript"),
+        skillsList = sampleSkills(),
         experiencesList = sampleExperiences(),
         mail = "p.nowak@myskolae.fr",
         phoneNumber = "06 86 92 04 17",
@@ -97,7 +97,7 @@ fun sampleDeveloper2(): ProfilUi {
     return ProfilUi(
         name = "Paul NOWAK",
         title = "Développeur Full Stack",
-        skillsList = listOf("C++", "React", "HTML"),
+        skillsList = sampleSkills(),
         description = "Etudiant en première année de mastère spécialisé dans l'architecture des logiciels.",
         mail = "p.nowak@myskolae.fr",
         experiencesList = sampleExperiences(),
@@ -112,6 +112,10 @@ fun sampleExperience(): ExperienceUI {
         dates = "Depuis Juin 2025",
         description = "Développement de Tactical RPG sur Godot"
     )
+}
+
+fun sampleSkills(): List<String> {
+    return listOf("C++", "Python", "HTML", "TypeScript", "Go", "Node.js", "React")
 }
 
 fun sampleExperiences(): List<ExperienceUI> {
